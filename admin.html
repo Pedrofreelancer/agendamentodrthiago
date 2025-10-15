@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Painel Administrativo — Dr. Thiago</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body {
+      background-color: var(--cor-suave);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .admin-container {
+      width: 95%;
+      max-width: 900px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+      padding: 24px;
+    }
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    h1 {
+      color: var(--cor-primaria);
+      font-size: 24px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    table th, table td {
+      border: 1px solid var(--borda-suave);
+      padding: 10px 12px;
+      text-align: left;
+    }
+    table th {
+      background: var(--cor-secundaria);
+      color: var(--cor-texto);
+    }
+    #login {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+      max-width: 320px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+      padding: 24px;
+    }
+    input[type="password"] {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--borda-suave);
+      font-size: 15px;
+    }
+    .hidden {
+      display: none;
+    }
+    .btn.voltar {
+      background: #9ca3af;
+      color: #fff;
+    }
+    .btn.voltar:hover {
+      background: #6b7280;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Tela de login -->
+  <div id="login">
+    <h2>Área restrita</h2>
+    <label for="senha">Digite a senha de acesso:</label>
+    <input type="password" id="senha" placeholder="Senha do administrador" />
+    <button class="btn primary" id="entrar">Entrar</button>
+    <p id="erro" class="status err"></p>
+  </div>
+
+  <!-- Painel administrativo -->
+  <div id="painel" class="admin-container hidden">
+    <div class="admin-header">
+      <h1>Agendamentos — Dr. Thiago</h1>
+      <a href="index.html" class="btn voltar">← Voltar ao site</a>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Nome</th>
+          <th>Telefone</th>
+          <th>Data</th>
+          <th>Hora</th>
+        </tr>
+      </thead>
+      <tbody id="tabela-agendamentos">
+        <tr><td colspan="4" style="text-align:center;">Carregando...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    // ===== CONFIGURAÇÃO DO SUPABASE =====
+    const SUPABASE_URL = "https://umbvenizmwacculqjczn.supabase.co";   // 🔹 mesma URL do seu script.js
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVtYnZlbml6bXdhY2N1bHFqY3puIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjAzOTc1MDQsImV4cCI6MjA3NTk3MzUwNH0.mayAFdJqjoGqy9hG0nWRAkgpG3QuAmwbuw-TWH88HIE";                // 🔹 mesma chave anon
+    const { createClient } = window.supabase;
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // ===== SENHA DO ADMINISTRADOR =====
+    const SENHA_CORRETA = "2704"; // 🔒 pode alterar se quiser
+
+    // Elementos
+    const loginDiv = document.getElementById("login");
+    const painelDiv = document.getElementById("painel");
+    const erro = document.getElementById("erro");
+    const tabela = document.getElementById("tabela-agendamentos");
+
+    // ===== LOGIN =====
+    document.getElementById("entrar").addEventListener("click", () => {
+      const senha = document.getElementById("senha").value.trim();
+      if (senha === SENHA_CORRETA) {
+        loginDiv.classList.add("hidden");
+        painelDiv.classList.remove("hidden");
+        carregarAgendamentos();
+      } else {
+        erro.textContent = "Senha incorreta. Tente novamente.";
+      }
+    });
+
+    // ===== FUNÇÃO PARA BUSCAR AGENDAMENTOS =====
+    async function carregarAgendamentos() {
+      const { data, error } = await supabase
+        .from("appointments")
+        .select("patient_name, phone, appt_at")
+        .order("appt_at", { ascending: true });
+
+      if (error) {
+        tabela.innerHTML = `<tr><td colspan="4" style="color:red;">Erro ao carregar dados.</td></tr>`;
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        tabela.innerHTML = `<tr><td colspan="4">Nenhum agendamento encontrado.</td></tr>`;
+        return;
+      }
+
+      tabela.innerHTML = data
+        .map(a => {
+          const dataHora = new Date(a.appt_at);
+          const dataFmt = dataHora.toLocaleDateString("pt-BR");
+          const horaFmt = dataHora.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+          return `
+            <tr>
+              <td>${a.patient_name}</td>
+              <td>${a.phone}</td>
+              <td>${dataFmt}</td>
+              <td>${horaFmt}</td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+  </script>
+</body>
+</html>

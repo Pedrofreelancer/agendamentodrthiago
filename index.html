@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dr. Thiago — Fisioterapia & Acupuntura</title>
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Biblioteca oficial do Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Dr. Thiago</h1>
+        <p class="tagline">
+          Fisioterapia e Acupuntura <br>
+          para restaurar o movimento e o equilíbrio do seu corpo.
+        </p>
+      </div>
+      <div class="cta">
+        <a id="waTop" class="btn wa" target="_blank" rel="noopener" href="#">WhatsApp</a>
+        <a class="btn primary" href="#agendar">Agendar</a>
+        <a class="btn admin" href="admin.html">Área do Dr.</a>
+      </div>
+    </header>
+
+    <main>
+      <section class="card">
+        <h2>Sobre o Atendimento</h2>
+        <p>
+          O Dr. Thiago é fisioterapeuta especializado em acupuntura e terapias integrativas. 
+          Atende com foco no equilíbrio físico e energético, promovendo bem-estar e qualidade de vida 
+          através de tratamentos personalizados.
+        </p>
+        <p>
+          Escolha o melhor horário para sua consulta e confirme seu atendimento diretamente pelo WhatsApp.
+        </p>
+      </section>
+
+      <section class="card" id="agendar">
+        <h2>Agende seu atendimento</h2>
+        <form id="form">
+          <div>
+            <label for="name">Nome completo</label>
+            <input id="name" name="name" type="text" required placeholder="Seu nome completo" />
+          </div>
+          <div>
+            <label for="phone">Telefone (WhatsApp)</label>
+            <input id="phone" name="phone" type="tel" required placeholder="+55DDDNNNNNNNN" />
+          </div>
+          <div class="row">
+            <div>
+              <label for="date">Data</label>
+              <input id="date" name="date" type="date" required />
+            </div>
+            <div>
+              <label for="time">Horário</label>
+              <!-- este campo será substituído dinamicamente pelo script.js -->
+              <input id="time" name="time" type="time" required />
+            </div>
+          </div>
+
+          <button class="btn primary" type="submit">Confirmar agendamento</button>
+          <div id="status" class="status"></div>
+        </form>
+      </section>
+    </main>
+
+    <footer>
+      © <span id="year"></span> Consultório do Dr. Thiago. Todos os direitos reservados.
+    </footer>
+  </div>
+
+  <!-- script principal -->
+  <script src="script.js"></script>
+</body>
+</html>
